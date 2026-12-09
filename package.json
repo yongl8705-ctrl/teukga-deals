@@ -1,0 +1,10 @@
+{
+  "name": "teukga-collector",
+  "private": true,
+  "type": "module",
+  "description": "쿠팡 파트너스 특가를 매일 모아 가격 기록을 쌓는 수집기",
+  "scripts": {
+    "fetch": "node fetch-deals.mjs",
+    "sample": "node fetch-deals.mjs --sample"
+  }
+}
