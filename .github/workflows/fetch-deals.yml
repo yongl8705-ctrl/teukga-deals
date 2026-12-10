@@ -3,6 +3,8 @@ name: 쿠팡 특가 수집
 on:
   schedule:
     - cron: '40 22 * * *'   # 매일 한국시간 오전 7:40
+    - cron: '17 0 * * *'    # 09:17 (보험)
+    - cron: '47 3 * * *'    # 12:47 (보험)
   workflow_dispatch:
 
 permissions:
