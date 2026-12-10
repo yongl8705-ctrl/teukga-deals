@@ -35,6 +35,7 @@ const PER_CATEGORY = 100;  // 안 받아주면 50개로 다시 시도해요
 const KEEP_DAYS = 60;      // 가격 기록 보관 기간
 const WINDOW = 30;         // 판정에 쓰는 기간
 const MIN_DAYS = 5;        // 이만큼 기록이 쌓여야 판정해요
+const MIN_GAP_MIN = 60;    // 마지막 수집 뒤 이 시간(분)이 안 지났으면 건너뛰어요 (API 시간당 호출 제한 보호)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const kstDate = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -121,6 +122,14 @@ async function main() {
   if (!DRY && (!ACCESS || !SECRET)) {
     console.error('COUPANG_ACCESS_KEY / COUPANG_SECRET_KEY 가 없어요. GitHub Secrets에 넣어주세요.');
     process.exit(1);
+  }
+  if (!DRY) {
+    const prev = load('data/deals.json', null);
+    const gap = prev?.updatedAt ? (Date.now() - Date.parse(prev.updatedAt)) / 60e3 : Infinity;
+    if (gap < MIN_GAP_MIN) {
+      console.log(`마지막 수집 후 ${Math.round(gap)}분밖에 안 지나서 이번엔 건너뛸게요 (API 호출 제한 보호)`);
+      return;
+    }
   }
   const lists = DRY ? sampleLists() : await fetchAll();
   const total = lists.reduce((a, l) => a + l.items.length, 0);
