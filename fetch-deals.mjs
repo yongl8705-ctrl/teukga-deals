@@ -1,6 +1,6 @@
 // 쿠팡 파트너스 특가 수집기
 // GitHub Actions가 매일 아침 실행해요. 하는 일:
-//  1) 골드박스 + 카테고리별 베스트 상품을 받아오고 (한 번에 API 7회 호출)
+//  1) 골드박스 + 카테고리별 베스트 상품을 받아오고 (한 번에 API 11회 호출)
 //  2) 상품별 가격을 날짜별로 data/history.json 에 쌓고
 //  3) 미니앱이 읽을 data/deals.json 을 만들어요 (30일 최저가·평소대비 판정 포함)
 //
@@ -26,8 +26,12 @@ export const CATS = [
   { id: 'digital', cid: 1016, name: '가전디지털' },
   { id: 'beauty', cid: 1010, name: '뷰티' },
   { id: 'kitchen', cid: 1013, name: '주방용품' },
+  { id: 'health', cid: 1024, name: '헬스·건강식품' },
+  { id: 'pet', cid: 1029, name: '반려동물용품' },
+  { id: 'toy', cid: 1020, name: '완구·취미' },
+  { id: 'sports', cid: 1017, name: '스포츠·레저' },
 ];
-const PER_CATEGORY = 50;
+const PER_CATEGORY = 100;  // 안 받아주면 50개로 다시 시도해요
 const KEEP_DAYS = 60;      // 가격 기록 보관 기간
 const WINDOW = 30;         // 판정에 쓰는 기간
 const MIN_DAYS = 5;        // 이만큼 기록이 쌓여야 판정해요
@@ -73,7 +77,10 @@ async function fetchAll() {
   for (const c of CATS) {
     await sleep(2500); // 호출 간격 두기 (시간당 호출 제한 보호)
     try {
-      const items = await call(`${BASE}/products/bestcategories/${c.cid}`, { ...common(), limit: String(PER_CATEGORY) });
+      const path = `${BASE}/products/bestcategories/${c.cid}`;
+      let items;
+      try { items = await call(path, { ...common(), limit: String(PER_CATEGORY) }); }
+      catch (e) { console.error(`${c.name} ${PER_CATEGORY}개 실패, 50개로 재시도:`, e.message); await sleep(2500); items = await call(path, { ...common(), limit: '50' }); }
       lists.push({ src: c.id, items });
       console.log(`${c.name} ${items.length}개`);
     } catch (e) {
