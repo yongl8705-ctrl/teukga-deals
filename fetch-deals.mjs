@@ -181,6 +181,7 @@ async function main() {
       productUrl: p.productUrl, isRocket: !!p.isRocket, isFreeShipping: !!p.isFreeShipping,
       categoryName: p.categoryName || '', cats: [...cats], gold, rank,
       hist: series, days: past.length,
+      ago: dates.map((d) => Math.round((Date.parse(today) - Date.parse(d)) / 864e5)), // 며칠 전 가격인지 (그래프 터치용)
     };
     if (past.length) {
       o.min = Math.min(...past);
