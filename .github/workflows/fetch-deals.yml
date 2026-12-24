@@ -2,9 +2,7 @@ name: 쿠팡 특가 수집
 
 on:
   schedule:
-    - cron: '40 22 * * *'   # 매일 한국시간 오전 7:40
-    - cron: '17 0 * * *'    # 09:17 (보험)
-    - cron: '47 3 * * *'    # 12:47 (보험)
+    - cron: '47 3 * * *'    # 매일 한국시간 12:47 (보험용. 아침 수집은 cron-job.org가 07:40에 실행)
   workflow_dispatch:
 
 permissions:
@@ -19,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 바로 앞 실행이 저장한 최신 데이터를 받아서 중복 수집을 막아요
       - uses: actions/setup-node@v4
         with:
           node-version: 20
