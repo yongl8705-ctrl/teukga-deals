@@ -2,7 +2,8 @@ name: 쿠팡 특가 수집
 
 on:
   schedule:
-    - cron: '47 3 * * *'    # 매일 한국시간 12:47 (보험용. 아침 수집은 cron-job.org가 07:40에 실행)
+    - cron: '47 3 * * *'    # 한국시간 12:47: 오후 테마 수집 (아침 수집은 cron-job.org가 07:40에 실행. 아침을 못 했으면 아침부터)
+    - cron: '17 8 * * *'    # 한국시간 17:17: 테마 수집 보험 (이미 했으면 건너뜀)
   workflow_dispatch:
 
 permissions:
